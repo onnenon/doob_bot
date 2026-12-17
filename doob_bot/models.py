@@ -1,7 +1,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Self
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class WowClass(StrEnum):
@@ -32,17 +34,11 @@ class WowFaction(StrEnum):
     HORDE = "horde"
 
 
-@dataclass(frozen=True)
-class Guild:
+class Guild(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     name: str
     realm: str
-
-    @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> Self:
-        return cls(
-            name=str(data["name"]),
-            realm=str(data["realm"]),
-        )
 
 
 @dataclass(frozen=True)
@@ -52,100 +48,47 @@ class CommandCharacterData:
     region: str = "us"
 
 
-@dataclass(frozen=True)
-class MythicPlusScores:
+class MythicPlusScores(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     all: float
     tank: float
     healer: float
     dps: float
 
-    @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> Self:
-        return cls(
-            all=float(data["all"]),
-            tank=float(data["tank"]),
-            healer=float(data["healer"]),
-            dps=float(data["dps"]),
-        )
 
+class CharacterBaseData(BaseModel):
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
-@dataclass(frozen=True)
-class CharacterBaseData:
     name: str
     realm: str
-    class_: WowClass
+    class_: WowClass = Field(alias="class")
     active_spec_name: str
     thumbnail_url: str
 
-    @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> Self:
-        return cls(
-            name=str(data["name"]),
-            realm=str(data["realm"]),
-            class_=WowClass(data["class"]),
-            active_spec_name=str(data["active_spec_name"]),
-            thumbnail_url=str(data["thumbnail_url"]),
-        )
 
-
-@dataclass(frozen=True)
 class CharacterInfoData(CharacterBaseData):
     region: WowRegion
     faction: WowFaction
-    gear: dict[str, Any]
-    guild: Guild | None
+    gear: dict[str, Any] = Field(default_factory=dict)
+    guild: Guild | None = None
     profile_url: str
 
+    @field_validator("guild", mode="before")
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> Self:
-        raw_guild = data.get("guild")
-        guild = (
-            Guild.from_dict(raw_guild)
-            if isinstance(raw_guild, Mapping)
-            and "name" in raw_guild
-            and "realm" in raw_guild
-            else None
-        )
-        raw_gear = data.get("gear")
-        gear = dict(raw_gear) if isinstance(raw_gear, Mapping) else {}
-        return cls(
-            name=str(data["name"]),
-            realm=str(data["realm"]),
-            class_=WowClass(data["class"]),
-            active_spec_name=str(data["active_spec_name"]),
-            thumbnail_url=str(data["thumbnail_url"]),
-            region=WowRegion(data["region"]),
-            faction=WowFaction(data["faction"]),
-            gear=gear,
-            guild=guild,
-            profile_url=str(data["profile_url"]),
-        )
+    def _empty_guild_to_none(cls, value: Any) -> Any:
+        if isinstance(value, Mapping) and not value:
+            return None
+        return value
 
 
-@dataclass(frozen=True)
 class IoscoreData(CharacterBaseData):
     mythic_plus_scores: MythicPlusScores
 
-    @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> Self:
-        raw_scores = data["mythic_plus_scores"]
-        if not isinstance(raw_scores, Mapping):
-            raise TypeError("Expected 'mythic_plus_scores' to be a mapping")
-        return cls(
-            name=str(data["name"]),
-            realm=str(data["realm"]),
-            class_=WowClass(data["class"]),
-            active_spec_name=str(data["active_spec_name"]),
-            thumbnail_url=str(data["thumbnail_url"]),
-            mythic_plus_scores=MythicPlusScores.from_dict(raw_scores),
-        )
 
-
-@dataclass(frozen=True)
 class HighestRunData(CharacterBaseData):
     pass
 
 
-@dataclass(frozen=True)
 class BestRunData(CharacterBaseData):
     pass

@@ -1,6 +1,5 @@
 import datetime
 from collections.abc import Mapping
-from dataclasses import asdict
 from typing import Any
 
 import discord
@@ -73,7 +72,7 @@ def get_ioscore_embed(ioscore_data: IoscoreData) -> Embed:
     _add_dict_embed_field(
         embed,
         "Mythic Plus Scores",
-        asdict(ioscore_data.mythic_plus_scores),
+        ioscore_data.mythic_plus_scores.model_dump(),
         inline=False,
     )
 

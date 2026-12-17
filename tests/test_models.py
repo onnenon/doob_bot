@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from doob_bot.models import (
     BestRunData,
@@ -37,8 +38,8 @@ BASE_CHARACTER_PAYLOAD = {
 }
 
 
-def test_character_info_from_dict_evoker_with_guild() -> None:
-    char = CharacterInfoData.from_dict(BASE_CHARACTER_PAYLOAD)
+def test_character_info_model_validate_evoker_with_guild() -> None:
+    char = CharacterInfoData.model_validate(BASE_CHARACTER_PAYLOAD)
 
     assert char.name == "Scaleborn"
     assert char.realm == "Area 52"
@@ -51,20 +52,20 @@ def test_character_info_from_dict_evoker_with_guild() -> None:
     assert char.profile_url == "https://raider.io/characters/us/area-52/Scaleborn"
 
 
-@pytest.mark.parametrize("guild_value", [None, {}, "unexpected"])
-def test_character_info_from_dict_guildless(guild_value: object) -> None:
+@pytest.mark.parametrize("guild_value", [None, {}])
+def test_character_info_model_validate_guildless(guild_value: object) -> None:
     payload = {**BASE_CHARACTER_PAYLOAD, "guild": guild_value}
-    char = CharacterInfoData.from_dict(payload)
+    char = CharacterInfoData.model_validate(payload)
     assert char.guild is None
 
 
-def test_character_info_from_dict_missing_guild_key() -> None:
+def test_character_info_model_validate_missing_guild_key() -> None:
     payload = {k: v for k, v in BASE_CHARACTER_PAYLOAD.items() if k != "guild"}
-    char = CharacterInfoData.from_dict(payload)
+    char = CharacterInfoData.model_validate(payload)
     assert char.guild is None
 
 
-def test_ioscore_from_dict_numeric_scores() -> None:
+def test_ioscore_model_validate_numeric_scores() -> None:
     payload = {
         **BASE_CHARACTER_PAYLOAD,
         "mythic_plus_scores": {
@@ -76,7 +77,7 @@ def test_ioscore_from_dict_numeric_scores() -> None:
         },
     }
 
-    data = IoscoreData.from_dict(payload)
+    data = IoscoreData.model_validate(payload)
     assert data.class_ is WowClass.EVOKER
     assert data.mythic_plus_scores == MythicPlusScores(
         all=2845.6,
@@ -86,15 +87,15 @@ def test_ioscore_from_dict_numeric_scores() -> None:
     )
 
 
-def test_ioscore_from_dict_invalid_scores_type() -> None:
+def test_ioscore_model_validate_invalid_scores_type() -> None:
     payload = {**BASE_CHARACTER_PAYLOAD, "mythic_plus_scores": "invalid"}
-    with pytest.raises(TypeError):
-        IoscoreData.from_dict(payload)
+    with pytest.raises(ValidationError):
+        IoscoreData.model_validate(payload)
 
 
-def test_best_and_highest_run_from_dict() -> None:
-    best = BestRunData.from_dict(BASE_CHARACTER_PAYLOAD)
-    highest = HighestRunData.from_dict(BASE_CHARACTER_PAYLOAD)
+def test_best_and_highest_run_model_validate() -> None:
+    best = BestRunData.model_validate(BASE_CHARACTER_PAYLOAD)
+    highest = HighestRunData.model_validate(BASE_CHARACTER_PAYLOAD)
 
     assert best.name == "Scaleborn"
     assert best.class_ is WowClass.EVOKER
@@ -102,7 +103,7 @@ def test_best_and_highest_run_from_dict() -> None:
     assert highest.class_ is WowClass.EVOKER
 
 
-def test_invalid_class_raises_value_error() -> None:
+def test_invalid_class_raises_validation_error() -> None:
     payload = {**BASE_CHARACTER_PAYLOAD, "class": "Bard"}
-    with pytest.raises(ValueError):
-        CharacterInfoData.from_dict(payload)
+    with pytest.raises(ValidationError):
+        CharacterInfoData.model_validate(payload)

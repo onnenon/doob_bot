@@ -46,21 +46,21 @@ def get_character_profile_info(
 
 def get_character_info_data(char_data: CommandCharacterData) -> CharacterInfoData:
     response_json = get_character_profile_info(char_data, ["gear", "guild"])
-    return CharacterInfoData.from_dict(response_json)
+    return CharacterInfoData.model_validate(response_json)
 
 
 def get_ioscore_data(char_data: CommandCharacterData) -> IoscoreData:
     response_json = get_character_profile_info(char_data, ["mythic_plus_scores"])
-    return IoscoreData.from_dict(response_json)
+    return IoscoreData.model_validate(response_json)
 
 
 def get_highest_run_data(char_data: CommandCharacterData) -> HighestRunData:
     response_json = get_character_profile_info(
         char_data, ["mythic_plus_highest_level_runs"]
     )
-    return HighestRunData.from_dict(response_json)
+    return HighestRunData.model_validate(response_json)
 
 
 def get_best_run_data(char_data: CommandCharacterData) -> BestRunData:
     response_json = get_character_profile_info(char_data, ["mythic_plus_best_runs"])
-    return BestRunData.from_dict(response_json)
+    return BestRunData.model_validate(response_json)
