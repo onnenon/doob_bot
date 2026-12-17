@@ -1,19 +1,42 @@
 [project]
 name = "doob-bot"
 version = "0.1.0"
-description = "Add your description here"
+description = "A simple Raider.io bot for Discord"
 readme = "README.md"
-requires-python = "~=3.13.0"
-dependencies = ["discord-py>=2.4.0", "pydantic>=2.9.2", "requests>=2.33.1"]
+requires-python = ">=3.14"
+dependencies = [
+    "discord-py>=2.7.1",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+doob-bot = "doob_bot.main:main"
+
+[build-system]
+requires = ["uv_build>=0.9.0,<1.0.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "doob_bot"
+module-root = ""
 
 [dependency-groups]
 dev = [
-    "coverage>=7.6.1",
-    "ruff>=0.6.8",
-    "ty>=0.0.1a25",
-    "pytest>=9.0.3",
-    "types-requests>=2.32.0.20240914",
+    "coverage>=7.18.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+    "types-requests>=2.33.0.20261030",
 ]
 
+[tool.ruff]
+target-version = "py314"
+
 [tool.ruff.lint]
-extend-select = ["I"]
+extend-select = ["I", "UP", "B"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

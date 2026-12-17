@@ -1,54 +1,73 @@
 # Doob Bot
 
-![checks workflow](https://github.com/onnenon/doob_bot/actions/workflows/main.yml/badge.svg)
-[![Maintainability](https://api.codeclimate.com/v1/badges/673d65713d212728cd2c/maintainability)](https://codeclimate.com/github/onnenon/doob_bot/maintainability)
+[![Checks](https://github.com/onnenon/doob_bot/actions/workflows/main.yml/badge.svg)](https://github.com/onnenon/doob_bot/actions/workflows/main.yml)
 
-A simple Raider.io bot for discord
+A simple Raider.io bot for Discord.
 
-## To add the bot to a Discord server
+## Add the bot to a Discord server
 
-1. Click this Discord app [link](https://discordapp.com/oauth2/authorize?client_id=447202191909060613&scope=bot)
-2. Choose the discord server where you would like to add the bot.
+1. Open the Discord authorization [link](https://discord.com/oauth2/authorize?client_id=447202191909060613&scope=bot).
+2. Choose the Discord server where you would like to add the bot.
 3. Type a command in a text channel.
 
 ## Bot Commands
 
-**Replace any spaces in realm names with an underscore** _(ie. shattered hand becomes shattered_hand)_
+**Replace any spaces in realm names with an underscore** _(e.g., `shattered hand` becomes `shattered_hand`)_.
 
-### All commands require a character name and realm name. If no region is given the Bot will default to US
+All commands require a character name and realm name. If no region is given, the bot defaults to `us`.
 
 | Command                                      | Description                                                |
 | -------------------------------------------- | ---------------------------------------------------------- |
-| `#info <character> <realm_name> <region>`    | Basic info about character.                                |
-| `#ioscore <character> <realm_name> <region>` | The Raider.io score of a character.                        |
-| `#highest <character> <realm_name> <region>` | Three highest mythic dungeons completed by character.      |
-| `#best <character> <realm_name> <region>`    | Three best scoring mythic dungeons completed by character. |
+| `#info <character> <realm_name> [region]`    | Basic info about a character.                              |
+| `#ioscore <character> <realm_name> [region]` | The Raider.io score of a character.                        |
+| `#highest <character> <realm_name> [region]` | Highest mythic dungeons completed by a character.          |
+| `#best <character> <realm_name> [region]`    | Best scoring mythic dungeons completed by a character.     |
 
 ## Screenshots
 
-### #ioscore command
+### `#ioscore` command
 
 ![ioscore screenshot](media/ioscore_screen.png)
 
-#### #info command
+### `#info` command
 
 ![info command](media/info_screen.png)
 
-## To set up your own version of the bot
+## Self-Hosting & Development
 
-- clone the project: `git clone https://github.com/onnenon/doob_bot.git`
+### Prerequisites
 
-- cd into the project directory and create a virtual environment: `python3 -m venv env`
+- Python 3.14+
+- [`uv`](https://docs.astral.sh/uv/)
+- A Discord bot application with the **Message Content Intent** enabled in the [Discord Developer Portal](https://discord.com/developers/applications) (required for `#` prefix commands).
 
-- copy the env_example environment file: `cp env_example.env .env`
+### Setup & Run
 
-- edit your .env file to have your unique bot token. (_get a bot token by following this [wiki](https://github.com/reactiflux/discord-irc/wiki/Creating-a-discord-bot-&-getting-a-token)_)
+```sh
+git clone https://github.com/onnenon/doob_bot.git
+cd doob_bot
+uv sync --locked --dev
+cp .env.example .env
+# Edit .env and set BOT_TOKEN to your Discord bot token
+make run
+```
 
-- source your .env file to activate your virtual environment, install requirements, and set your BOT_TOKEN as an environment variable: `source .env`
+You can also run the bot directly without `make`:
 
-- add the bot to your discord server by going to your unique client ID link: `https://discordapp.com/oauth2/authorize?client_id=<your_client_id>&scope=bot`
+```sh
+uv run --env-file .env doob-bot
+```
 
-- run the app: `python3 doob_bot/__init__.py` _(as long as the process remains running the bot will be online)_
+Add your bot to a server using your application's client ID:
 
-_created by Stephen Onnen July 2018_
-_updated August 2019_
+`https://discord.com/oauth2/authorize?client_id=<your_client_id>&scope=bot`
+
+### Checks & Tests
+
+```sh
+make check      # Run ruff lint, ruff format --check, ty typecheck, and pytest
+make test       # Run pytest with coverage report
+make lint       # Run ruff check .
+make format     # Format code with ruff format .
+make typecheck  # Run ty check
+```

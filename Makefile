@@ -1,15 +1,26 @@
+.PHONY: sync run lint format typecheck test check
+
+sync:
+	uv sync --locked --dev
+
 run:
-	python doob_bot/main.py
+	uv run --env-file .env doob-bot
 
-test:
-	poetry run coverage run --source doob_bot -m pytest tests -p no:warnings
-	poetry run coverage report
-
-build:
-	docker build --build-arg token=${BOT_TOKEN} -t doob_bot .
+lint:
+	uv run ruff check .
 
 format:
-	black doob_bot tests
-	isort doob_bot tests
+	uv run ruff format .
 
+typecheck:
+	uv run ty check
 
+test:
+	uv run coverage run --source doob_bot -m pytest
+	uv run coverage report
+
+check:
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run ty check
+	uv run pytest

@@ -1,6 +1,5 @@
-import json
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import requests
 
@@ -15,55 +14,53 @@ from doob_bot.models import (
 LOGGER = logging.getLogger(__name__)
 API_URL_BASE = "https://raider.io/api/v1/"
 HEADERS = {"Content-Type": "application/json"}
+REQUEST_TIMEOUT_SECONDS = 10
 
 
 def get_character_profile_info(
     char_data: CommandCharacterData,
-    fields: Optional[List[str]],
-) -> Dict[str, Any]:
-    field_str = get_query_string_for_fields_list(fields)
-    url = f"{API_URL_BASE}characters/profile?region={char_data.region}&realm={char_data.realm}&name={char_data.char_name}{field_str}"
+    fields: list[str] | None,
+) -> dict[str, Any]:
+    url = f"{API_URL_BASE}characters/profile"
+    params: dict[str, str] = {
+        "region": char_data.region,
+        "realm": char_data.realm,
+        "name": char_data.char_name,
+    }
+    if fields:
+        params["fields"] = ",".join(fields)
 
-    LOGGER.debug(url)
+    LOGGER.debug("Requesting %s with params=%s", url, params)
 
-    response = requests.get(url, headers=HEADERS)
-    response_json = json.loads(response.text)
+    response = requests.get(
+        url,
+        params=params,
+        headers=HEADERS,
+        timeout=REQUEST_TIMEOUT_SECONDS,
+    )
+    response.raise_for_status()
+    response_json: dict[str, Any] = response.json()
     LOGGER.debug(response_json)
     return response_json
 
 
-def get_query_string_for_fields_list(fields: Optional[List[str]]) -> str:
-    if not fields:
-        return ""
-
-    field_str = "&fields="
-    for field in fields:
-        field_str += f"{field}%2C"
-    return field_str
-
-
 def get_character_info_data(char_data: CommandCharacterData) -> CharacterInfoData:
     response_json = get_character_profile_info(char_data, ["gear", "guild"])
-
-    character_info = CharacterInfoData(**response_json)
-    return character_info
+    return CharacterInfoData.from_dict(response_json)
 
 
 def get_ioscore_data(char_data: CommandCharacterData) -> IoscoreData:
     response_json = get_character_profile_info(char_data, ["mythic_plus_scores"])
-
-    return IoscoreData(**response_json)
+    return IoscoreData.from_dict(response_json)
 
 
 def get_highest_run_data(char_data: CommandCharacterData) -> HighestRunData:
     response_json = get_character_profile_info(
         char_data, ["mythic_plus_highest_level_runs"]
     )
-
-    return HighestRunData(**response_json)
+    return HighestRunData.from_dict(response_json)
 
 
 def get_best_run_data(char_data: CommandCharacterData) -> BestRunData:
     response_json = get_character_profile_info(char_data, ["mythic_plus_best_runs"])
-
-    return BestRunData(**response_json)
+    return BestRunData.from_dict(response_json)
