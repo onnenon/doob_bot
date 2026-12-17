@@ -1,7 +1,7 @@
 import logging
-from typing import Optional
 
 import discord
+import requests
 from discord.ext import commands
 from discord.ext.commands.context import Context
 
@@ -22,32 +22,42 @@ from doob_bot.raider_io.service import (
 
 LOGGER = logging.getLogger(__name__)
 INTENTS = discord.Intents.default()
+INTENTS.message_content = True
 BOT = commands.Bot(command_prefix="#", intents=INTENTS)
 
 
 @BOT.event
-async def on_ready():
+async def on_ready() -> None:
     """Prints to console when bot is running successfully."""
-    LOGGER.info(f"{BOT.user.name} Is Running. ID: {BOT.user.id}")  # type: ignore
+    if BOT.user is not None:
+        LOGGER.info(f"{BOT.user.name} Is Running. ID: {BOT.user.id}")
 
 
 @BOT.command()
-async def info(ctx: Context, char_name: str, realm: str, region: Optional[str]) -> None:
+async def info(
+    ctx: Context[commands.Bot],
+    char_name: str,
+    realm: str,
+    region: str | None = None,
+) -> None:
     try:
         LOGGER.info(f"{char_name} {realm} {region}")
         character_info = get_character_info_data(
-            CommandCharacterData(char_name, realm, region or "default_region")
+            CommandCharacterData(char_name, realm, region or "us")
         )
         embed = get_char_info_embed(character_info)
         await ctx.send(embed=embed)
-    except Exception as e:
+    except (requests.RequestException, KeyError, TypeError, ValueError) as e:
         LOGGER.error(e)
         await ctx.send("Oops, something happened")
 
 
 @BOT.command()
 async def ioscore(
-    ctx: Context, char_name: str, realm: str, region: Optional[str]
+    ctx: Context[commands.Bot],
+    char_name: str,
+    realm: str,
+    region: str | None = None,
 ) -> None:
     try:
         LOGGER.info(f"{char_name} {realm} {region}")
@@ -56,13 +66,18 @@ async def ioscore(
         )
         embed = get_ioscore_embed(ioscore_info)
         await ctx.send(embed=embed)
-    except Exception as e:
+    except (requests.RequestException, KeyError, TypeError, ValueError) as e:
         LOGGER.error(e)
         await ctx.send("Oops, something happened")
 
 
 @BOT.command()
-async def best(ctx: Context, char_name: str, realm: str, region: Optional[str]) -> None:
+async def best(
+    ctx: Context[commands.Bot],
+    char_name: str,
+    realm: str,
+    region: str | None = None,
+) -> None:
     try:
         LOGGER.info(f"{char_name} {realm} {region}")
         best_run_data = get_best_run_data(
@@ -70,14 +85,17 @@ async def best(ctx: Context, char_name: str, realm: str, region: Optional[str]) 
         )
         embed = get_best_run_embed(best_run_data)
         await ctx.send(embed=embed)
-    except Exception as e:
+    except (requests.RequestException, KeyError, TypeError, ValueError) as e:
         LOGGER.error(e)
         await ctx.send("Oops, something happened")
 
 
 @BOT.command()
 async def highest(
-    ctx: Context, char_name: str, realm: str, region: Optional[str]
+    ctx: Context[commands.Bot],
+    char_name: str,
+    realm: str,
+    region: str | None = None,
 ) -> None:
     try:
         LOGGER.info(f"{char_name} {realm} {region}")
@@ -86,17 +104,16 @@ async def highest(
         )
         embed = get_highest_run_embed(highest_run_data)
         await ctx.send(embed=embed)
-    except Exception as e:
+    except (requests.RequestException, KeyError, TypeError, ValueError) as e:
         LOGGER.error(e)
         await ctx.send("Oops, something happened")
 
 
-def main():
-    try:
-        assert BOT_TOKEN
-        BOT.run(BOT_TOKEN)
-    except AssertionError:
-        print("No bot token found, exiting...")
+def main() -> None:
+    if not BOT_TOKEN:
+        LOGGER.error("No bot token found, exiting...")
+        return
+    BOT.run(BOT_TOKEN)
 
 
 if __name__ == "__main__":

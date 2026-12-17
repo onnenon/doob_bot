@@ -1,4 +1,6 @@
 import datetime
+from collections.abc import Mapping
+from typing import Any
 
 import discord
 from discord.embeds import Embed
@@ -10,21 +12,24 @@ def _get_base_embed() -> Embed:
     embed = Embed(
         title="Doob Bot",
         colour=discord.Colour(0x52472B),
-        url="http://github.com/onnenon/doob_bot",
+        url="https://github.com/onnenon/doob_bot",
         description="A simple Discord bot for getting Raider.io Data\n",
-        timestamp=datetime.datetime.now(),
+        timestamp=datetime.datetime.now(datetime.UTC),
     )
     embed.set_footer(text=("-" * 115))
     return embed
 
 
-def _add_dict_embed_field(em: Embed, k, v, inline=True) -> None:
+def _add_dict_embed_field(
+    em: Embed, k: str, v: Mapping[str, Any], inline: bool = True
+) -> None:
     """Helper function to add dict to embed object with some formatting.
 
     Args:
         em: Embed object to add fields to.
         k: Key for the dict.
         v: The dict itself.
+        inline: Whether the embed field should be displayed inline.
     """
     v_string = ""
     for key, value in v.items():
@@ -36,6 +41,11 @@ def _add_dict_embed_field(em: Embed, k, v, inline=True) -> None:
 
 def get_char_info_embed(character_info: CharacterInfoData) -> Embed:
     embed = _get_base_embed()
+    item_level = character_info.gear.get("item_level_equipped")
+    gear_score = str(item_level) if item_level is not None else "Unknown"
+    guild_name = (
+        character_info.guild.name if character_info.guild is not None else "None"
+    )
 
     embed.set_thumbnail(url=character_info.thumbnail_url)
     embed.add_field(name="Name", value=character_info.name)
@@ -44,10 +54,8 @@ def get_char_info_embed(character_info: CharacterInfoData) -> Embed:
     embed.add_field(name="Region", value=character_info.region.value)
     embed.add_field(name="Realm", value=character_info.realm)
     embed.add_field(name="Faction", value=character_info.faction.value)
-    embed.add_field(
-        name="Gear Score", value=character_info.gear.get("item_level_equipped")
-    )
-    embed.add_field(name="Guild", value=character_info.guild.name)
+    embed.add_field(name="Gear Score", value=gear_score)
+    embed.add_field(name="Guild", value=guild_name)
     embed.add_field(name="Profile Url", value=character_info.profile_url, inline=False)
 
     return embed
@@ -64,7 +72,7 @@ def get_ioscore_embed(ioscore_data: IoscoreData) -> Embed:
     _add_dict_embed_field(
         embed,
         "Mythic Plus Scores",
-        ioscore_data.mythic_plus_scores.__dict__,
+        ioscore_data.mythic_plus_scores.model_dump(),
         inline=False,
     )
 

@@ -1,14 +1,16 @@
-from enum import Enum
-from typing import Any, Dict
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any
 
-from pydantic import BaseModel
-from pydantic.dataclasses import dataclass
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class WowClass(Enum):
+class WowClass(StrEnum):
     DH = "Demon Hunter"
     DK = "Death Knight"
     DRUID = "Druid"
+    EVOKER = "Evoker"
     HUNTER = "Hunter"
     MONK = "Monk"
     MAGE = "Mage"
@@ -20,25 +22,26 @@ class WowClass(Enum):
     WARLOCK = "Warlock"
 
 
-class WowRegion(Enum):
+class WowRegion(StrEnum):
     US = "us"
     EU = "eu"
     KR = "kr"
     TW = "tw"
 
 
-class WowFaction(Enum):
+class WowFaction(StrEnum):
     ALLIANCE = "alliance"
     HORDE = "horde"
 
 
-@dataclass
-class Guild:
+class Guild(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     name: str
     realm: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class CommandCharacterData:
     char_name: str
     realm: str
@@ -46,33 +49,37 @@ class CommandCharacterData:
 
 
 class MythicPlusScores(BaseModel):
-    all: str
-    tank: str
-    healer: str
-    dps: str
+    model_config = ConfigDict(extra="ignore")
 
-    class Config:
-        extra = "ignore"
+    all: float
+    tank: float
+    healer: float
+    dps: float
 
 
 class CharacterBaseData(BaseModel):
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
     name: str
     realm: str
-    class_: WowClass
+    class_: WowClass = Field(alias="class")
     active_spec_name: str
     thumbnail_url: str
-
-    class Config:
-        extra = "ignore"
-        fields = {"class_": "class"}
 
 
 class CharacterInfoData(CharacterBaseData):
     region: WowRegion
     faction: WowFaction
-    gear: Dict[str, Any]
-    guild: Guild
+    gear: dict[str, Any] = Field(default_factory=dict)
+    guild: Guild | None = None
     profile_url: str
+
+    @field_validator("guild", mode="before")
+    @classmethod
+    def _empty_guild_to_none(cls, value: Any) -> Any:
+        if isinstance(value, Mapping) and not value:
+            return None
+        return value
 
 
 class IoscoreData(CharacterBaseData):
@@ -85,30 +92,3 @@ class HighestRunData(CharacterBaseData):
 
 class BestRunData(CharacterBaseData):
     pass
-
-
-DATA_LISTS = {
-    "#ioscore": [
-        "mythic_plus_scores",
-        "all",
-        "dps",
-        "healer",
-        "tank",
-    ],
-    "#best": [
-        "mythic_plus_best_runs",
-        "mythic_plus_highest_level_runs",
-        "dungeon",
-        "mythic_level",
-        "num_keystone_upgrades",
-        "score",
-    ],
-    "#highest": [
-        "mythic_plus_best_runs",
-        "mythic_plus_highest_level_runs",
-        "dungeon",
-        "mythic_level",
-        "num_keystone_upgrades",
-        "score",
-    ],
-}

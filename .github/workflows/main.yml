@@ -6,6 +6,10 @@ on:
       - main
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -13,22 +17,22 @@ jobs:
   Checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: "Set up Python"
-        uses: actions/setup-python@v6
-        with:
-          python-version-file: "pyproject.toml"
+      - uses: actions/checkout@v7
       - name: Install uv
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-      - name: Install deps
+      - name: Install Python
         run: uv python install
-      - name: Install the project
-        run: uv sync --all-extras --dev
-      - name: Check Types
-        run: uv run ty check doob_bot
+      - name: Sync dependencies
+        run: uv sync --locked --dev
       - name: Lint
-        run: uv run ruff check doob_bot
+        run: uv run ruff check .
+      - name: Check formatting
+        run: uv run ruff format --check .
+      - name: Typecheck
+        run: uv run ty check
       - name: Run tests
-        run: uv run pytest tests
+        run: uv run pytest
+      - name: Build package
+        run: uv build
