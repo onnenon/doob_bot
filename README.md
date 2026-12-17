@@ -16,12 +16,12 @@ A simple Raider.io bot for Discord.
 
 All commands require a character name and realm name. If no region is given, the bot defaults to `us`.
 
-| Command                                      | Description                                                |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| `#info <character> <realm_name> [region]`    | Basic info about a character.                              |
-| `#ioscore <character> <realm_name> [region]` | The Raider.io score of a character.                        |
-| `#highest <character> <realm_name> [region]` | Highest mythic dungeons completed by a character.          |
-| `#best <character> <realm_name> [region]`    | Best scoring mythic dungeons completed by a character.     |
+| Command                                      | Description                                            |
+| -------------------------------------------- | ------------------------------------------------------ |
+| `#info <character> <realm_name> [region]`    | Basic info about a character.                          |
+| `#ioscore <character> <realm_name> [region]` | The Raider.io score of a character.                    |
+| `#highest <character> <realm_name> [region]` | Highest mythic dungeons completed by a character.      |
+| `#best <character> <realm_name> [region]`    | Best scoring mythic dungeons completed by a character. |
 
 ## Screenshots
 
@@ -39,6 +39,7 @@ All commands require a character name and realm name. If no region is given, the
 
 - Python 3.14+
 - [`uv`](https://docs.astral.sh/uv/)
+- [`just`](https://github.com/casey/just) (optional task runner)
 - A Discord bot application with the **Message Content Intent** enabled in the [Discord Developer Portal](https://discord.com/developers/applications) (required for `#` prefix commands).
 
 ### Setup & Run
@@ -46,15 +47,16 @@ All commands require a character name and realm name. If no region is given, the
 ```sh
 git clone https://github.com/onnenon/doob_bot.git
 cd doob_bot
-uv sync --locked --dev
+just sync
 cp .env.example .env
 # Edit .env and set BOT_TOKEN to your Discord bot token
-make run
+just run
 ```
 
-You can also run the bot directly without `make`:
+You can also run the bot directly without `just`:
 
 ```sh
+uv sync --locked --dev
 uv run --env-file .env doob-bot
 ```
 
@@ -65,9 +67,10 @@ Add your bot to a server using your application's client ID:
 ### Checks & Tests
 
 ```sh
-make check      # Run ruff lint, ruff format --check, ty typecheck, and pytest
-make test       # Run pytest with coverage report
-make lint       # Run ruff check .
-make format     # Format code with ruff format .
-make typecheck  # Run ty check
+just check      # Run ruff lint, ruff format --check, ty typecheck, and pytest
+just test       # Run pytest with coverage report
+just lint       # Run ruff check .
+just format     # Format code with ruff format .
+just typecheck  # Run ty check
+just build      # Build sdist and wheel with uv build
 ```
